@@ -6,7 +6,6 @@
  * can gate a deploy in CI.
  *
  *   npm run check                                   portal.config.ts
- *   npm run check -- --config=examples/deo.config.ts
  *   npm run check -- --verbose                      list lines to review
  */
 import { resolve } from 'node:path';
@@ -21,7 +20,7 @@ import { GAA_YEARS, type GaaEnvelope } from '../src/api/types.ts';
 import { count, php, plural } from '../src/lib/format.ts';
 
 const verbose = argv.includes('--verbose');
-// --config=examples/deo.config.ts checks another file; default portal.config.ts.
+// --config=path/to/config.ts checks another file; default portal.config.ts.
 const configPath = resolve(cwd(), argv.find((a) => a.startsWith('--config='))?.slice('--config='.length) ?? 'portal.config.ts');
 
 async function main() {
@@ -41,7 +40,7 @@ async function main() {
     console.log(`  ${q.dataset.padEnd(5)} ${what}: ${count(q.total)}${partial}${kept}`);
     if (verbose) for (const t of q.partial) console.log(`        left out: ${t}`);
     if (q.kind === 'office') {
-      if (q.total === 0) problems.push(`office "${q.label}" matches no DPWH line. Use the name as published: npm run setup -- --list-offices`);
+      if (q.total === 0) problems.push(`office "${q.label}" matches no DPWH line. Use the exact office name as published in the API.`);
       const lens = q.officeLens;
       if (lens?.offices.length) {
         for (const o of lens.offices) {
@@ -81,7 +80,7 @@ async function main() {
       const d = await api.district(id);
       console.log(`  district ${d.data.label} · ${d.data.attribution.label}`);
     } catch {
-      problems.push(`district "${id}" is not in the API. List them: npm run setup -- --list-districts`);
+      problems.push(`district "${id}" is not in the API.`);
     }
   }
 

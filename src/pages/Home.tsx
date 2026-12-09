@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { BridgeGroup, DatasetInfo, Disclaimer, GroupInfo } from '../api/types';
 import { BRIDGE_GROUPS } from '../api/types';
 import { shortNameOf, type DatasetKey } from '../config';
-import { Await, Disclaimers, ReasonTags, StatusChip } from '../components/Bits';
+import { Await, Disclaimers, DownloadIcon, ReasonTags, SearchIcon, StatusChip } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import OfficesSection from '../components/OfficesSection';
 import { projectsCsv, downloadText } from '../lib/csv';
@@ -24,7 +24,7 @@ const SORTS: Record<Sort, { label: string; cmp: (a: ScopedProject, b: ScopedProj
 
 export default function Home() {
   const { scope, overview, config } = usePortal();
-  useTitle(`Every FY 2027 project · ${shortNameOf(config)}`);
+  useTitle(`Every FY 2027 project · ${shortNameOf(config)} · Budget ${config.operator.name}`);
   const datasets = overview.status === 'ready' ? overview.value.data.datasets : [];
   return (
     <main className="page main">
@@ -137,6 +137,7 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
             const cell = summary.groups[g];
             const info = groups[g];
             const active = status === g;
+            const pct = summary.rows > 0 ? (cell.rows / summary.rows) * 100 : 0;
             return (
               <button
                 key={g}
@@ -151,6 +152,9 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
                 {info.sub && <span className="label">{info.sub}</span>}
                 <span className="group-count num">{count(cell.rows)}</span>
                 <span className="group-php num">{groupAmount(g, cell)}</span>
+                <span className="group-bar" aria-hidden="true">
+                  <span className={`g-${g}`} style={{ width: `${pct}%` }} />
+                </span>
               </button>
             );
           })}
@@ -163,6 +167,7 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
             {narrowed ? `${count(filtered.length)} of ${plural(all.length, 'project')}` : `Every project (${count(all.length)})`}
           </h2>
           <button type="button" className="button button-quiet" onClick={() => downloadText(`${config.id}-fy2027-projects.csv`, projectsCsv(filtered))}>
+            <DownloadIcon />
             Download CSV{narrowed ? ` (${count(filtered.length)})` : ''}
           </button>
         </div>
@@ -170,7 +175,10 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
-            <input type="search" value={q} placeholder="Barangay, road, school, office…" onChange={(e) => setParam('q', e.target.value)} />
+            <span className="input-wrap">
+              <SearchIcon />
+              <input type="search" value={q} placeholder="Barangay, road, school, office…" onChange={(e) => setParam('q', e.target.value)} />
+            </span>
           </label>
           <label className="field">
             <span className="label">Program</span>
@@ -218,8 +226,10 @@ function Projects({ scope, datasets }: { scope: ScopeResult; datasets: DatasetIn
 
         {narrowed && (
           <p className="filter-sums">
-            These {count(filtered.length)}: NEP {php(filteredSummary.nep.php)} on {count(filteredSummary.nep.rows)}
-            <span className="sep">·</span>House bill {php(filteredSummary.house.php)} on {count(filteredSummary.house.rows)}
+            <span>
+              These {count(filtered.length)}: NEP {php(filteredSummary.nep.php)} on {count(filteredSummary.nep.rows)}
+              <span className="sep">·</span>House bill {php(filteredSummary.house.php)} on {count(filteredSummary.house.rows)}
+            </span>
             <span className="sep">·</span>
             <button type="button" className="link-button" onClick={() => { setParams(new URLSearchParams(), { replace: true }); setShown(PAGE); }}>
               Clear filters
@@ -289,6 +299,7 @@ function Stats({ summary, programName }: { summary: Summary; programName: (k: Da
     .sort((a, b) => b[1].rows - a[1].rows)
     .map(([k, c]) => `${programName(k)} ${count(c.rows)}`)
     .join(' · ');
+  const scale = Math.max(1, summary.nep.php, summary.house.php);
   return (
     <dl className="stats">
       <div>
@@ -299,11 +310,17 @@ function Stats({ summary, programName }: { summary: Summary; programName: (k: Da
       <div>
         <dt className="label">NEP</dt>
         <dd className="stat num">{php(summary.nep.php)}</dd>
+        <dd className="stat-meter" aria-hidden="true">
+          <span style={{ width: `${(summary.nep.php / scale) * 100}%` }} />
+        </dd>
         <dd className="stat-sub">{plural(summary.nep.rows, 'project')} · the budget the President submits</dd>
       </div>
-      <div>
+      <div className="stat-cell-house">
         <dt className="label">House bill</dt>
         <dd className="stat num stat-accent">{php(summary.house.php)}</dd>
+        <dd className="stat-meter stat-meter-accent" aria-hidden="true">
+          <span style={{ width: `${(summary.house.php / scale) * 100}%` }} />
+        </dd>
         <dd className="stat-sub">{plural(summary.house.rows, 'project')} · compared with the NEP, not added</dd>
       </div>
       <div>
@@ -331,7 +348,7 @@ function ProjectTable({ rows, programName }: { rows: ScopedProject[]; programNam
           <span role="cell" className="td-project">
             <Link to={`/projects/${p.dataset}/${encodeURIComponent(p.id)}`} className="project-title">{p.title}</Link>
             <span className="project-meta">
-              <span className="label">{programName(p.dataset)}</span>
+              <span className="tag tag-program">{programName(p.dataset)}</span>
               {p.office && <span>{shortOffice(p.office)}</span>}
               {p.region && <span>{p.region}</span>}
               <ReasonTags reasons={p.reasons} />

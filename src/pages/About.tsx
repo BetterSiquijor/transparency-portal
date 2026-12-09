@@ -24,7 +24,7 @@ const READING_RULES = [
 
 export default function About() {
   const { scope, overview, config } = usePortal();
-  useTitle(`About the data · ${shortNameOf(config)}`);
+  useTitle(`About the data · ${shortNameOf(config)} · Budget ${config.operator.name}`);
   return (
     <main className="page main">
       <Await state={scope} what="the portal’s queries">
@@ -75,10 +75,10 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
                 {q.region && <span className="muted small"> · kept to region {q.region}, or giving no region</span>}
                 {q.partial.length > 0 && <span className="muted small"> · {count(q.partial.length)} left out, where the name is only part of a longer word</span>}
               </span>
-              <span role="cell">{label(q.dataset)}</span>
-              <span role="cell" className="r num">{count(q.total)}</span>
-              <span role="cell" className="r num">{count(q.kept)}</span>
-              <span role="cell" className="r"><External href={q.api}>API</External></span>
+              <span role="cell"><span className="tag tag-program">{label(q.dataset)}</span></span>
+              <span role="cell" className="r num" data-label="Found">{count(q.total)}</span>
+              <span role="cell" className="r num" data-label="Kept">{count(q.kept)}</span>
+              <span role="cell" className="r" data-label="Check it"><External href={q.api} className="api-chip">API</External></span>
             </div>
           ))}
         </div>
@@ -90,10 +90,10 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
 
       <GaaQuestions />
 
-      <section className="section" aria-labelledby="x-h">
+      <section className="section panel" aria-labelledby="x-h">
         <h2 id="x-h" className="section-h">2027 lines removed by hand: {count(scope.excluded.length)}</h2>
         {scope.excluded.length === 0 ? (
-          <p>None. Every line the questions return is shown.</p>
+          <p style={{ margin: 0 }}>None. Every line the questions return is shown.</p>
         ) : (
           <ul className="plain-list">
             {scope.excluded.map(({ exclusion, project }) => (
@@ -111,13 +111,13 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
       </section>
 
       <section className="section two-col" aria-labelledby="r-h">
-        <div>
+        <div className="panel">
           <h2 id="r-h" className="section-h">How to read the figures</h2>
           <ul className="plain-list">
             {READING_RULES.map((r) => <li key={r}>{r}</li>)}
           </ul>
         </div>
-        <div>
+        <div className="panel">
           <h2 className="section-h">Words used here</h2>
           <dl className="terms">
             {Object.entries(overview.terms).map(([k, t]) => (
@@ -152,11 +152,12 @@ function AboutView({ scope, overview }: { scope: ScopeResult; overview: Overview
       </section>
 
       <section className="section build-own" aria-labelledby="b-h">
-        <h2 id="b-h" className="section-h">Run a portal like this for your LGU or DPWH office</h2>
+        <h2 id="b-h" className="section-h">About Budget {config.operator.name}</h2>
         <p>
-          This portal is open source. Fork it, run <code>npm run setup</code> to pick your province, city, municipality or
-          district engineering office, and deploy it to Cloudflare, Vercel or Netlify. It needs no database: the data comes
-          from the same API. <External href={SOURCE_CODE_URL}>Source code</External> · <Link to="/">Back to the projects</Link>
+          Budget {config.operator.name} is an independent, volunteer-run budget transparency portal for the {config.name}, part of{' '}
+          {config.operator.url ? <External href={config.operator.url}>{config.operator.name}</External> : config.operator.name}.
+          It has no backend or database and reads every figure directly from the public BetterGov.ph Budget API.{' '}
+          <External href={SOURCE_CODE_URL}>Source code on GitHub</External> · <Link to="/">Back to the projects</Link>
         </p>
       </section>
     </>
@@ -205,10 +206,10 @@ function GaaQuestions() {
                   <strong>{q.q}</strong>
                   {q.partial.length > 0 && <span className="muted small"> · {count(q.partial.length)} left out, where the name is only part of a longer word</span>}
                 </span>
-                <span role="cell">{departmentShort(q.department)}</span>
-                <span role="cell" className="r num">{count(q.matched)}</span>
-                <span role="cell" className="r num">{count(q.fetched)}</span>
-                <span role="cell" className="r"><External href={q.api}>API</External></span>
+                <span role="cell"><span className="tag tag-program">{departmentShort(q.department)}</span></span>
+                <span role="cell" className="r num" data-label="Found">{count(q.matched)}</span>
+                <span role="cell" className="r num" data-label="Loaded">{count(q.fetched)}</span>
+                <span role="cell" className="r" data-label="Check it"><External href={q.api} className="api-chip">API</External></span>
               </div>
             ))}
           </div>
@@ -218,7 +219,7 @@ function GaaQuestions() {
             {state.value.excluded.length > 0 ? ` ${plural(state.value.excluded.length, 'program')} removed by hand:` : ' None removed by hand.'}
           </p>
           {state.value.excluded.length > 0 && (
-            <ul className="plain-list">
+            <ul className="plain-list" style={{ marginTop: 10 }}>
               {state.value.excluded.map(({ exclusion, row }) => (
                 <li key={exclusion.key}>
                   {row ? row.name : <code>{exclusion.key}</code>}

@@ -131,6 +131,7 @@ function Office({ view }: { view: OfficeView }) {
   // The project list, narrowed to this office's lines (and a status).
   const filter = (status?: string) => `/?office=${encodeURIComponent(printed)}${status ? `&status=${status}` : ''}#projects`;
   const groups = f ? BRIDGE_GROUPS.map((g) => f.bridge.groups[g]).filter((c) => c && c.rows > 0) : [];
+  const totalGroupRows = groups.reduce((sum, c) => sum + c.rows, 0);
   const unconfirmed = f?.annotations?.unconfirmed_rows ?? 0;
   const held = f?.office_change?.rows ?? 0;
 
@@ -159,18 +160,27 @@ function Office({ view }: { view: OfficeView }) {
         </div>
         <div>
           <dt className="label">Change</dt>
-          <dd className="num">{phpDelta(change)}</dd>
+          <dd className={`num delta ${(change ?? 0) > 0 ? 'up' : (change ?? 0) < 0 ? 'down' : ''}`}>{phpDelta(change)}</dd>
         </div>
       </dl>
 
       {groups.length > 0 && (
-        <p className="ocard-groups">
-          {groups.map((c) => {
-            const text = <><span className={`status-dot g-${c.group}`} aria-hidden="true" />{count(c.rows)} {c.label.charAt(0).toLowerCase() + c.label.slice(1)}</>;
-            // These counts are the whole office's: link them only when all of its lines are in the portal.
-            return query ? <Link key={c.group} to={filter(c.group)}>{text}</Link> : <span key={c.group}>{text}</span>;
-          })}
-        </p>
+        <div className="ocard-breakdown">
+          {totalGroupRows > 0 && (
+            <div className="ocard-segbar" aria-hidden="true">
+              {groups.map((c) => (
+                <span key={c.group} className={`g-${c.group}`} style={{ flex: c.rows }} />
+              ))}
+            </div>
+          )}
+          <p className="ocard-groups">
+            {groups.map((c) => {
+              const text = <><span className={`status-dot g-${c.group}`} aria-hidden="true" />{count(c.rows)} {c.label.charAt(0).toLowerCase() + c.label.slice(1)}</>;
+              // These counts are the whole office's: link them only when all of its lines are in the portal.
+              return query ? <Link key={c.group} to={filter(c.group)}>{text}</Link> : <span key={c.group}>{text}</span>;
+            })}
+          </p>
+        </div>
       )}
       <p className="ocard-note">
         Named projects{f ? <>: {count(f.nep_records)} in the NEP, {count(f.hgab3_records)} in the House bill</> : null}.
@@ -210,8 +220,8 @@ function District({ row }: { row: DistrictRow }) {
           src={portrait.url}
           alt={`Portrait of ${rep?.name ?? row.label}`}
           title={`${portrait.attribution} · ${portrait.license} · ${portrait.source_url}`}
-          width="40"
-          height="50"
+          width="44"
+          height="56"
           loading="lazy"
         />
       ) : (
@@ -219,7 +229,7 @@ function District({ row }: { row: DistrictRow }) {
       )}
       <div>
         <p className="odistrict-label">{row.label}</p>
-        <p className="small">
+        <p className="odistrict-rep">
           {rep ? rep.name : <span className="muted">No representative listed</span>}
         </p>
         <p className="odistrict-links small">

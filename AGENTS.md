@@ -1,47 +1,43 @@
 # AGENTS.md
 
-Guidance for AI coding agents working on this repository or a fork of it.
+Guidance for AI coding agents working on **Budget BetterSiquijor** (`budget-bettersiquijor.vercel.app`).
 
 ## What this is
 
-A static site that shows citizens every FY 2027 budget project for one LGU or one DPWH
-district engineering office, and the enacted budgets of 2020–2026 for the same area. It
-has no backend: every figure comes from the public BetterGov.PH Budget API
-(`https://budget.bettergov.ph/api/v1`, reference at `/docs`). A fork changes one file,
-`portal.config.ts`.
+A static site that shows citizens every FY 2027 national budget project for the **Province
+of Siquijor** (plus the Siquijor District Engineering Office), and the enacted GAA budgets
+of 2020–2026 for Siquijor. It has no backend: every figure comes from the public
+BetterGov.PH Budget API (`https://budget.bettergov.ph/api/v1`, reference at `/docs`).
 
 ## Commands
 
 ```bash
 npm install
 npm run dev            # Vite on port 5132 (strictPort; see vite.config.ts)
-npm run setup          # writes portal.config.ts from the live API (pipeable; --list-offices, --list-districts, --out=)
-npm run check          # runs the config against the live API; exits 1 on a broken config
-npm run check -- --config=examples/deo.config.ts
+npm run check          # runs portal.config.ts against the live API; exits 1 on a broken config
 npm run lint
 npm run build          # tsc -b, then vite build → dist/
-npm run build:poster   # needs `npm run dev` running; writes docs/poster/*.png
-npm run deploy:cloudflare
+npm run preview        # preview dist/ on port 5132
 ```
 
 There is no test suite. A change is verified by `npm run lint`, `npm run build`,
-`npm run check` (on `portal.config.ts` and every file in `examples/`), and by looking at
-the changed pages in a browser at desktop width and at 390 px.
+`npm run check`, and by looking at the changed pages in a browser at desktop width and at
+390 px.
 
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
-| `portal.config.ts` | The one file a fork edits. The default is a worked example (Province of Bohol). |
-| `src/config.ts` | The config contract: every field documented, `configProblems()` checks it. A new field goes here, in the README and, if `npm run setup` should ask for it, in `scripts/setup.ts`. |
+| `portal.config.ts` | Siquijor portal configuration (scope, operator, canonical `siteUrl`, exclusions). |
+| `src/config.ts` | The config contract: every field documented, `configProblems()` checks it. |
 | `src/api/` | `client.ts` (fetch, memoised; every page of every list) and `types.ts` (only the fields the portal reads). |
 | `src/lib/scope.ts` | Config → the 2027 projects, each with the reasons it is listed. |
 | `src/lib/gaa.ts` | Config → the 2020–2026 programs that name the places (every department, every page). |
 | `src/pages/` | `Home` (2027: figures, offices with their districts, statuses, every project), `Enacted` (`/gaa`, 2020–2026), `Project`, `About`. |
-| `src/components/` | Masthead and footer (`Chrome`), the offices section, shared bits (status chip, disclaimers, `Await`). |
+| `src/components/` | Masthead, sticky section nav, and footer (`Chrome`), the offices section, shared bits (status chip, disclaimers, `Await`). |
 | `src/styles/` | `theme.css` (the budget.bettergov.ph tokens and type roles) and `app.css`. No CSS framework. |
-| `scripts/` | `setup.ts`, `check.ts`, `build-poster.ts` (run with tsx). |
-| `docs/` | `api.md` (routes used, quirks, gaps), `reporting.md` (the citizen-report link contract), `deploy.md`, `poster/`. |
+| `scripts/` | `check.ts` (run with tsx). |
+| `docs/` | `api.md` (routes used, quirks, gaps), `reporting.md` (the citizen-report link contract), `deploy.md`. |
 
 ## Data rules a change must keep
 
@@ -71,7 +67,7 @@ These come from the API and the comparison behind it. Breaking one misleads read
   (capped at 100, no paging). `npm run check` reconciles the rows against the API's
   `matched_amount` for every department and year; keep that passing.
 - **API quirks** (details in `docs/api.md`): the 2027 `office` filter needs the office
-  name as published ("Bohol 1st District Engineering Office"); a place's `region` is
+  name as published ("Siquijor District Engineering Office"); a place's `region` is
   applied in the client because irrigation lines have no region; the GAA has no region
   at all.
 
@@ -81,7 +77,7 @@ Readers are citizens, not analysts.
 
 - Plain words. "NEP", "House bill" (not "HGAB" or "the President's proposal"), "as
   published". Explain a term once, where it first appears.
-- Headings state a fact with its number ("174 projects for Bohol in the 2027 budget"),
+- Headings state a fact with its number ("83 projects for Siquijor in the 2027 budget"),
   not a slogan. At most two sentences per block of explanation.
 - No API field names, codes or developer notes in reader-facing text. The API's
   `rules`, `residual_note` and `fy2027_vs_proposal.note` are written for developers;
@@ -105,5 +101,3 @@ Readers are citizens, not analysts.
 - Do not collect citizen reports in the portal. They go to one central service on
   budget.bettergov.ph through the link contract in `docs/reporting.md`.
 - Do not commit secrets (`.env`, API tokens). The portal needs none.
-- Do not let an image model draw data or text on posters; typeset it in code
-  (`scripts/build-poster.ts`).

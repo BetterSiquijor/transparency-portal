@@ -11,7 +11,6 @@ Everything comes from the public, read-only, CORS-open BetterGov.ph Budget API
 | `GET /api/v1/hgab/2027/datasets/{program}/projects?q=…` | Every line in a program whose title names a place |
 | `GET /api/v1/hgab/2027/datasets/{program}/projects/{id}` | One project: every version's amount and PDF page, match and reading labels, notes |
 | `GET /api/v1/hgab/2027/districts/{id}` | A district card: representative, offices, tiers, 2027 figures |
-| `GET /api/v1/hgab/2027/districts` | `npm run setup` only: every district and office, to find names and ids |
 | `GET /api/v1/gaa/departments` | The 38 GAA departments, to search each one |
 | `GET /api/v1/gaa/departments/{id}/programs?q=…` | Every program family in one department whose name has `q`, with its amount in each year 2020–2026; paged by `cursor`, 500 at a time |
 | `…/programs?q=…&year=…&limit=1` | `npm run check` only: `meta.matched_amount`, the API's own total for the search in that year, to reconcile against |
@@ -26,9 +25,8 @@ Every response carries `meta` (with `notice`, the source commit and build date) 
 ## Details worth knowing
 
 - The `office` filter matches the office **as the documents publish it**
-  ("Bohol 1st District Engineering Office"), not the short card name ("Bohol 1st DEO").
-  `npm run setup -- --list-offices` prints the published names; they come from each
-  office's FY 2027 `matched_label` on its district page.
+  ("Siquijor District Engineering Office"), not the short card name ("Siquijor DEO").
+  Published names come from each office's FY 2027 `matched_label` on its district page.
 - The irrigation list gives no region, so the API's `region` filter would drop every
   irrigation line. The portal applies a place's region itself and keeps lines with no
   region.

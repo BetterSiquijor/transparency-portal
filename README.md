@@ -1,178 +1,89 @@
-# Transparency Portal
+# Budget BetterSiquijor
 
-A small, forkable website that shows citizens **every FY 2027 budget project** for one
-LGU (province, city or municipality) or one DPWH district engineering office: what the
-NEP gave it, what the House bill (House Bill 10858) gives it, what was added or dropped,
-and the page of the source document each figure is on. Beside it, the **enacted budgets
-of 2020 to 2026** for the same area: each DPWH office's budget year by year, and every
-program or project in any department whose name names the place.
+**Budget BetterSiquijor** is an independent, volunteer-run national budget transparency portal for **Siquijor Province, Philippines** — built as part of **[BetterSiquijor](https://bettersiquijor.vercel.app/)**. It shows citizens **every FY 2027 national budget project** for Siquijor (**83 project lines** comparing the National Expenditure Program against House Bill 10858, with links to the exact source document pages) alongside the **enacted budgets (GAA) from FY 2020 to FY 2026** (**486 programs and projects** across 38 searched national departments, plus the yearly ledger of the **Siquijor District Engineering Office**).
 
-<p align="center">
-  <img src="docs/poster/create-your-own-transparency-portal-1080x1080.png" alt="Create your own transparency portal: for your LGU or DPWH district office. A sample portal for the Province of Bohol, and three steps: fork, run npm run setup, deploy." width="540">
-</p>
+> **Note:** Budget BetterSiquijor is an independent community project and is **not** an official provincial, municipal, or national government website. Every figure comes directly from the public [BetterGov.ph Budget API](https://budget.bettergov.ph/docs) behind [budget.bettergov.ph](https://budget.bettergov.ph/hgab/2027/overview).
 
-**See a sample:** [transparency-portal.bettergov.workers.dev](https://transparency-portal.bettergov.workers.dev),
-the Province of Bohol, built from this repository as it is.
+- **Budget Portal:** [budget-bettersiquijor.vercel.app](https://budget-bettersiquijor.vercel.app)
+- **BetterSiquijor Main Portal:** [bettersiquijor.vercel.app](https://bettersiquijor.vercel.app/)
+- **Facebook:** [facebook.com/bettersiquijor](https://facebook.com/bettersiquijor)
+- **Source Code:** [github.com/BetterSiquijor/transparency-portal](https://github.com/BetterSiquijor/transparency-portal)
 
-It has no backend and no database. Everything comes from the public
-[BetterGov.ph Budget API](https://budget.bettergov.ph/docs), the same data behind
-[budget.bettergov.ph](https://budget.bettergov.ph/hgab/2027/overview). Build it once and
-host the static files anywhere: Cloudflare, Vercel, Netlify, GitHub Pages or a plain web
-server.
+---
 
-## Five minutes to your own portal
+## What’s in the App
 
-```bash
-git clone https://github.com/bettergovph/transparency-portal my-portal
-cd my-portal
-npm install
-npm run setup     # pick your province, city, municipality or DPWH office
-npm run check     # counts every query against the live API
-npm run dev       # http://localhost:5132
-```
-
-`npm run setup` asks a few questions, looks up exact names and ids in the API, and
-writes `portal.config.ts`. That file is the only one a fork needs to change.
-
-## What the portal shows
-
-| Page | What is on it |
+| Route | Coverage |
 | --- | --- |
-| **Projects** (`/`) | The headline figures; the DPWH offices in scope (`#offices`), each with its 2027 figures, tier and status counts, and under it the legislative districts it serves with their representatives (a shared office's money is shown once, never split); the six statuses; and every project with search, filters (program, status, DPWH office, reason), sorting and a CSV download. An office's line count or status opens the list filtered to it. Filters live in the URL, so a filtered list can be shared. |
-| **Budgets 2020–2026** (`/gaa`) | The enacted budgets (GAA) for the same area: each DPWH office's whole budget by year, grouped by Congress, with the 2027 NEP and House bill beside it but apart; the yearly totals of the programs that name the place (click a year to filter); and every such program or project, in any department, with its amount in each year, search, department and year filters, and a CSV download. |
-| **A project** (`/projects/:program/:id`) | The amount in every version with a link to the exact PDF page, how the two versions were matched, notes on the line, and why it is in this portal. |
-| **About the data** (`/about`) | Every question the portal asks the API, for 2027 and for 2020–2026, with counts and a link to check each one, every line removed by hand and why, the source documents, plain-language rules and terms, and the notices. |
+| **2027 Projects (`/`)** | Headline FY 2027 figures (**₱1.13B** across 55 NEP lines vs. **₱1.68B** across 74 House Bill 10858 lines — compared, never added), the six comparison status groups, and all **83 project lines** across DPWH (**77**), HFEP health facilities (**4**), and farm-to-market roads (**2**) with instant search, program/status/office/reason filters, sorting, shareable URL parameters, and CSV export. |
+| **Offices & Districts (`/#offices`)** | Dossier for the **DPWH Siquijor District Engineering Office** (Lone / Tier A, serving **Siquijor, Lone District**), its FY 2027 named-project comparison, status breakdown chips that filter the project table, and district representative context. |
+| **Budgets 2020–2026 (`/gaa`)** | Enacted General Appropriations Act (GAA) budgets for Siquijor: the **Siquijor District Engineering Office** yearly budget bar chart grouped by Congress (18th, 19th, and 20th Congress, with FY 2027 proposals set apart from enacted law), interactive year-by-year program totals (`2020`–`2026`), and all **486 programs and projects** naming Siquijor across DPWH (**471** kept), DA (**14**), and DOTr (**1**, *Siquijor Airport*) with search, department/year filters, and CSV export. |
+| **Project Detail (`/projects/:program/:id`)** | Exact peso amount in each published budget stage (NEP, House second reading, House third reading, and DPWH transparency listing), direct links to the exact PDF page in the budget documents, version-matching notes, coordinates when published, and scope reasons. |
+| **About the Data (`/about`)** | Full audit trail of every API query and row count for FY 2027 and FY 2020–2026 with direct `API ↗` verification links, every hand-excluded namesake row with its published reason, plain-language reading rules and glossary terms, source PDF documents, and verbatim API disclaimers. |
 
-## How a portal decides which projects are its own
+---
 
-The scope in `portal.config.ts` has three parts. A project is in the portal for one or
-more stated reasons, and every row shows them.
+## Scope & Data Integrity
 
-```ts
-scope: {
-  // Every DPWH line the documents list under these offices.
-  offices: ['Bohol 1st District Engineering Office'],
-  // Every line in the four programs whose title names the place.
-  places: [{ label: 'Bohol', region: 'VII' }],
-  // District cards to show (representative, offices, tiers).
-  districts: ['leg:bohol:1st'],
-  // Lines removed by hand. Each needs a reason; the About page publishes them.
-  exclude: [],
-}
-```
+Configured in [`portal.config.ts`](portal.config.ts) and verified against the live API via `npm run check`:
 
-- **A DPWH office** brings in its whole ledger. Use this for a DEO portal, and for a
-  province or city with its own district engineering offices.
-- **A place name** searches the titles of all four programs: DPWH, farm-to-market roads,
-  health facilities and irrigation. That catches projects under the DPWH Central Office
-  and the programs that have no office. `q` is the search: every word must appear
-  (`'Carmen Bohol'` needs both), as a whole word (`'Taytay'` does not bring in
-  "Taytayan"). `region` keeps a common name to one region; lines that
-  give no region at all (the irrigation list) are kept, since they cannot be ruled out.
-- **The same place names** search the enacted budgets, 2020–2026: every department's
-  programs, activities and projects whose name has `q`, again as whole words.
-  The GAA has no region, so `region` cannot narrow these; make `q` specific instead. A
-  place that shares its name with another (Taytay, Rizal and Taytay, Palawan) still
-  brings in both; exclude the namesakes. DPWH offices' yearly totals
-  come with the offices.
-- **Exclusions** are for namesakes: `<program>:<id>` for a 2027 line, `gaa:<family key>`
-  for a 2020–2026 program (the key is in the CSV). `npm run check -- --verbose` lists the
-  2027 lines found only by name under another office, which are the ones to review.
+- **DPWH Office Ledger:** `Siquijor District Engineering Office` (**66** FY 2027 DPWH lines).
+- **Place-Name Matches:** `Siquijor` scoped to **Negros Island Region (`NIR`)** (or lines giving no region), capturing DPWH Central Office projects in Siquijor (circumferential roads, bridges, water systems), HFEP hospitals (*Siquijor Provincial Hospital*, *Lazi Medicare Community Hospital*), farm-to-market roads, and FY 2020–2026 GAA lines across all 38 national departments.
+- **Legislative District:** `leg:siquijor:lone` (*Siquijor, Lone District*).
+- **Published Exclusions (3 GAA rows):** Three FY 2020–2026 DPWH road items naming *Tubac–New Siquijor–Bergado Barangay Road* in **Mutia, Zamboanga del Norte** are excluded in `portal.config.ts` and published with their full reason on `/about`.
 
-Examples for each kind are in [`examples/`](examples): a DEO, a highly urbanised city
-(Quezon City, whose offices are shared), and a municipality (Carmen, Bohol, a name used
-in several provinces). Check any of them with `npm run check -- --config=examples/deo.config.ts`.
+### Data Rules Kept Across Every Page
 
-### What it cannot do yet
+- **As published, never invented:** Amounts are integer pesos from the API. `null` prints as `—` ("no such line in this document"), never zero.
+- **Compared, never added:** The NEP and House Bill 10858 are two versions of one FY 2027 budget; their totals are compared side by side and never summed.
+- **Candidates, not findings:** Lines in only one version (*In the House bill only* / *In the NEP only*) are insertion or deletion candidates to check, never labeled as confirmed anomalies. Fuzzy pairings carry an explicit `unconfirmed match` badge.
+- **Appropriations, not spending:** Enacted 2020–2026 GAA figures represent legislative authority to spend (`amount > 0`), shown year by year and never added to the 2027 bill.
+- **Reconciled in CI:** `npm run check` reconciles all 21 department-year GAA totals against the API’s own `matched_amount` figures on every push and pull request.
 
-The API places DPWH money by **office**, and finds other lines by **name**. It does not
-yet say which city or municipality a project is in. A municipality portal therefore
-relies on titles that spell the town out. The source workbench's location lens, which
-places lines by the place their title names, is being brought into budget.bettergov.ph;
-once the API serves it, a municipality scope can use it directly. See
-[docs/api.md](docs/api.md#gaps).
+---
 
-## Rules this portal keeps
-
-These come from the API and the comparison behind it. A fork should keep them.
-
-- Amounts are integer pesos as published. A dash means "this document has no such
-  line", never zero.
-- The NEP and the House bill are two versions of one budget: they are **compared, never
-  added**.
-- "In the House bill only" and "In the NEP only" are **candidates**: leads to check,
-  not confirmed insertions or deletions. Unconfirmed matches are flagged on every row.
-- A DPWH office that serves several districts (Tier B) is shown whole; its money is
-  never split between them.
-- The disclaimers are printed from the API response itself, so their wording cannot
-  drift from budget.bettergov.ph. Keep them on every page that shows figures.
-- Nothing is hidden silently: hand exclusions are listed, with reasons, on the About
-  page.
-- Enacted amounts (2020–2026) are appropriations: the authority to spend, not spending.
-  A year counts only where its amount is above zero. Years are shown side by side, and
-  the 2027 versions are never added to them.
-- `npm run check` reconciles every 2020–2026 search, department by department and year
-  by year, against the API's own totals, so a lost page cannot go unnoticed.
-
-## Citizen reports
-
-Reports about a project will go to one central service on budget.bettergov.ph for every
-portal (not built yet). A portal does not collect reports itself; it links to the central
-form with the project's reference. Until the service opens, `reporting.enabled` stays
-`false` and the project page says reporting is coming. The link contract is in
-[docs/reporting.md](docs/reporting.md).
-
-## Deploying
-
-`npm run build` writes static files to `dist/`. Each host needs one rule: unknown paths
-serve `index.html`, because the routes are client-side. That rule is already in the repo
-for each:
-
-| Host | How |
-| --- | --- |
-| Cloudflare Workers | `npm run deploy:cloudflare` (uses `wrangler.jsonc`; rename `name` first) |
-| Vercel | Import the repo; `vercel.json` has the build and the rewrite |
-| Netlify | Import the repo; `netlify.toml` has the build and the redirect |
-| Anything else | Serve `dist/` and send unknown paths to `/index.html` |
-
-Set `siteUrl` in the config for link previews. Set `VITE_API_BASE` only to point at a
-different API host (a staging copy, for example). More in [docs/deploy.md](docs/deploy.md).
-
-## Poster
-
-"Create your own transparency portal", for sharing: a
-[feed post (1080×1350)](https://budget-assets.bettergov.ph/hgab/2027/campaign/create-your-own-transparency-portal-1080x1350.png?v=222d351a)
-and a [square post (1080×1080)](https://budget-assets.bettergov.ph/hgab/2027/campaign/create-your-own-transparency-portal-1080x1080.png?v=9689903f),
-also in [`docs/poster/`](docs/poster) and the
-[BetterGov campaign gallery](https://budget-assets.bettergov.ph/hgab/2027/campaign/index.html).
-
-The sample image is the real portal, screenshotted when the poster is built, and the background lists every DPWH
-district engineering office. To rebuild it after a design change, run the portal (`npm run dev`) and then
-`npm run build:poster`. It needs Playwright's Chromium (`npx playwright-core install chromium`).
-
-## Stack
-
-React 19, TypeScript, Vite and React Router: the same as budget.bettergov.ph, with its
-type (Figtree, Inter, JetBrains Mono) and colours (`src/styles/theme.css`). Three runtime
-dependencies, about 95 KB gzipped. (`playwright-core`, a development dependency, is used only to
-build the poster.)
+## Repository Structure
 
 ```text
-portal.config.ts      the one file a fork edits
-src/config.ts         what the config means, and its checks
-src/api/              the API client and the response types it reads
-src/lib/scope.ts      config → the portal's 2027 projects, each with its reasons
-src/lib/gaa.ts        config → the 2020–2026 programs that name the places
-src/pages/            Projects (with offices and their districts), Enacted (2020–2026), Project, About
-src/styles/           theme tokens and layout
-scripts/setup.ts      npm run setup
-scripts/check.ts      npm run check (exits non-zero on a broken config; use it in CI)
-scripts/build-poster.ts  npm run build:poster → docs/poster/
-AGENTS.md             rules and commands for AI coding agents working on the code
-examples/             a DEO, a city, a municipality
+portal.config.ts          Siquijor scope, operator metadata, canonical URL, and namesake exclusions
+src/config.ts             Configuration schema and validation checks
+src/api/                  Memoised BetterGov.ph Budget API client (all pages) and response types
+src/lib/scope.ts          Resolves FY 2027 Siquijor projects and records each row's inclusion reasons
+src/lib/gaa.ts            Resolves FY 2020–2026 enacted GAA programs across all 38 departments
+src/components/           Masthead, sticky section navigation, footer, office/district dossier, status chips
+src/pages/                Home (2027 projects), Enacted (/gaa), Project detail, About the data
+src/styles/               Design tokens (theme.css) and editorial ledger layout (app.css)
+public/brand/             BetterSiquijor island emblem and BetterGov.ph attribution mark
+scripts/check.ts          Live API query & GAA reconciliation check (`npm run check`)
+docs/                     API route notes (api.md), deployment (deploy.md), reporting link contract (reporting.md)
 ```
 
-## Licence
+---
 
-MIT. The budget documents are works of the Philippine government; the comparison data
-carries the notices printed on every page.
+## Run Locally (For Developers)
+
+**Prerequisite:** Node.js `^20.19.0` or `>=22.12.0`
+
+```bash
+git clone https://github.com/BetterSiquijor/transparency-portal.git
+cd transparency-portal
+npm install
+npm run check     # verify Siquijor queries & reconcile 2020–2026 totals against the live API
+npm run dev       # start Vite at http://localhost:5132
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local Vite dev server on `http://localhost:5132` (strict port) |
+| `npm run check` | Validate `portal.config.ts` and reconcile all Siquijor figures against the live Budget API (`-- --verbose` for detailed breakdown) |
+| `npm run lint` | Run ESLint across TypeScript and React files |
+| `npm run build` | Type-check (`tsc -b`) and build static production bundle to `dist/` |
+| `npm run preview` | Preview the production `dist/` bundle locally on port `5132` |
+
+---
+
+## License & Attribution
+
+- **Code:** [MIT License](LICENSE). Built on the open-source [BetterGov.ph Transparency Portal](https://github.com/bettergovph/transparency-portal) and powered by the [BetterGov.ph Budget API](https://budget.bettergov.ph/docs).
+- **Branding:** BetterSiquijor island outline adapted from public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) map data.
+- **Public Records:** Philippine national budget documents (NEP, House Bill 10858, and FY 2020–2026 General Appropriations Acts) are public government works; comparison data carries the verbatim notices displayed on every page of the portal.

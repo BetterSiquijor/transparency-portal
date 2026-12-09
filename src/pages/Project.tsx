@@ -58,7 +58,7 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
   const { config, overview, scope, client } = usePortal();
   const location = useLocation();
   const p = env.data;
-  useTitle(`${p.title} · ${shortNameOf(config)}`);
+  useTitle(`${p.title} · ${shortNameOf(config)} · Budget ${config.operator.name}`);
 
   const ov = overview.status === 'ready' ? overview.value.data : null;
   const program = ov?.datasets.find((d) => d.key === p.dataset);
@@ -81,18 +81,20 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
 
   return (
     <article className="project">
-      <p className="eyebrow">
-        {program?.short ?? p.dataset.toUpperCase()}<span className="sep">·</span>FY 2027
-        {p.office && <><span className="sep">·</span>{p.office}</>}
-      </p>
-      <h1 className="project-h">{p.title}</h1>
-      <div className="project-status">
-        <StatusChip group={p.bridge_group} label={p.status_label} held={p.held} />
-        {p.labels.status.help && <p className="muted">{p.labels.status.help}</p>}
-      </div>
+      <header className="project-head-card">
+        <p className="eyebrow">
+          {program?.short ?? p.dataset.toUpperCase()}<span className="sep">·</span>FY 2027
+          {p.office && <><span className="sep">·</span>{p.office}</>}
+        </p>
+        <h1 className="project-h">{p.title}</h1>
+        <div className="project-status">
+          <StatusChip group={p.bridge_group} label={p.status_label} held={p.held} />
+          {p.labels.status.help && <p className="muted">{p.labels.status.help}</p>}
+        </div>
+      </header>
 
       <div className="project-grid">
-        <section aria-labelledby="amounts-h">
+        <section className="panel" aria-labelledby="amounts-h">
           <h2 id="amounts-h" className="section-h">Amount in each version, with the page it is on</h2>
           <table className="amounts">
             <tbody>
@@ -105,14 +107,14 @@ function ProjectView({ env }: { env: Envelope<ProjectDetail> }) {
                     <th scope="row">{versionLabel(v)}</th>
                     <td className="num r" title={phpFull(amount)}>{amount == null ? <span className="muted">not listed</span> : phpFull(amount)}</td>
                     <td className="r">
-                      {pdf ? <External href={pdf}>{page ? `Page ${page}` : 'Open the document'}</External> : <span className="muted">—</span>}
+                      {pdf ? <External href={pdf} className="doc-link">{page ? `Page ${page}` : 'Open the document'}</External> : <span className="muted">—</span>}
                     </td>
                   </tr>
                 );
               })}
               <tr className="amounts-total">
                 <th scope="row">Change, House bill against the NEP</th>
-                <td className="num r">{phpDelta(p.delta_php)}</td>
+                <td className={`num r delta ${(p.delta_php ?? 0) > 0 ? 'up' : (p.delta_php ?? 0) < 0 ? 'down' : ''}`}>{phpDelta(p.delta_php)}</td>
                 <td />
               </tr>
             </tbody>

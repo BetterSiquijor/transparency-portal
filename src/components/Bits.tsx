@@ -8,8 +8,10 @@ import type { Reason } from '../lib/scope';
 export function StatusChip({ group, label, held }: { group: BridgeGroup; label: string; held?: boolean }) {
   return (
     <span className="status">
-      <span className={`status-dot g-${group}`} aria-hidden="true" />
-      <span>{label}</span>
+      <span className={`status-pill s-${group}`}>
+        <span className={`status-dot g-${group}`} aria-hidden="true" />
+        <span>{label}</span>
+      </span>
       {held && (
         <span className="tag tag-warn" title="Unconfirmed match: the pairing is fuzzy or ambiguous.">
           unconfirmed match
@@ -75,10 +77,27 @@ export function Await<T>({ state, children, what }: { state: Async<T>; children:
   );
 }
 
-export function External({ href, children }: { href: string; children: ReactNode }) {
+export function External({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener">
+    <a href={href} className={className} target="_blank" rel="noopener">
       {children} <span aria-hidden="true">↗</span>
     </a>
+  );
+}
+
+export function SearchIcon() {
+  return (
+    <svg className="input-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.8" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M2.8 12.8h10.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

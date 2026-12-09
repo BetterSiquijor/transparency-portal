@@ -1,54 +1,37 @@
-# Deploying
+# Deploying Budget BetterSiquijor
 
-The build is static: `npm run build` → `dist/`. Every host needs the same single rule,
-because the routes (`/districts`, `/projects/…`, `/about`) are handled in the browser:
-**a path that is not a file serves `/index.html`**.
+The build is static: `npm run build` → `dist/`. Because client-side routes (`/gaa`,
+`/projects/…`, `/about`) are handled in the browser, unknown paths rewrite to
+`/index.html` via [`vercel.json`](../vercel.json).
 
-Before deploying, run `npm run check`. It exits non-zero if an office name, district id
-or exclusion does not match the API, so it can gate a CI deploy:
+## Continuous Verification (`.github/workflows/check.yml`)
+
+Every push to `main` and every pull request runs:
 
 ```yaml
-# .github/workflows/deploy.yml (excerpt)
 - run: npm ci
+- run: npm run lint
 - run: npm run check
 - run: npm run build
 ```
 
-## Cloudflare Workers (static assets)
+`npm run check` exits non-zero if any configured office name, district ID, or exclusion
+drifts from the live BetterGov.ph Budget API, or if any FY 2020–2026 department-year sum
+fails to reconcile.
 
-`wrangler.jsonc` deploys `dist/` as static assets with single-page-application fallback.
-No Worker code and no bindings.
+## Production Host (Vercel)
 
-```bash
-# change "name" in wrangler.jsonc first
-npx wrangler login
-npm run deploy:cloudflare
-```
+Deployed at **<https://budget-bettersiquijor.vercel.app>** and connected to
+`BetterSiquijor/transparency-portal` (`main` branch auto-deploys):
 
-Add a custom domain in the Cloudflare dashboard (Workers → your worker → Domains).
+- **Framework:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Fallback:** `vercel.json` rewrites `/(.*)` → `/index.html`
 
-## Vercel
+## Link Previews & API Host
 
-Import the repository. `vercel.json` sets the Vite build, `dist/` and the rewrite to
-`index.html`.
-
-## Netlify
-
-Import the repository. `netlify.toml` sets the build and the 200 redirect to
-`index.html`.
-
-## GitHub Pages and plain web servers
-
-Serve `dist/`. For the fallback, copy `dist/index.html` to `dist/404.html` (GitHub Pages),
-or configure the server (nginx: `try_files $uri /index.html;`).
-
-## Link previews
-
-Set `siteUrl` in `portal.config.ts`. The build writes the portal's name, description and
-canonical URL into `index.html`, so link previews show the right portal.
-
-## The API host
-
-The portal reads `https://budget.bettergov.ph` unless `api` is set in the config or
-`VITE_API_BASE` is set at build time. The API is CORS-open and edge-cached, so no proxy
-is needed.
+- `siteUrl` in `portal.config.ts` (`https://budget-bettersiquijor.vercel.app`) writes the
+  canonical URL and Open Graph metadata into `dist/index.html` at build time.
+- The portal reads `https://budget.bettergov.ph` directly (CORS-open and edge-cached)
+  unless overridden by `api` in `portal.config.ts` or `VITE_API_BASE` at build time.

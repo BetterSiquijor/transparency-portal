@@ -10,7 +10,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import type { DistrictCard, DistrictOffice, Envelope } from '../api/types';
 import { GAA_YEARS } from '../api/types';
 import { shortNameOf } from '../config';
-import { Await, Disclaimers, External } from '../components/Bits';
+import { Await, Disclaimers, DownloadIcon, External, SearchIcon } from '../components/Bits';
 import { PageHead } from '../components/Chrome';
 import { downloadText } from '../lib/csv';
 import { count, php, phpFull, plural } from '../lib/format';
@@ -25,7 +25,7 @@ const LAST = GAA_YEARS[GAA_YEARS.length - 1];
 export default function Enacted() {
   const { config, client, districts } = usePortal();
   const name = shortNameOf(config);
-  useTitle(`Enacted budgets ${FIRST}–${LAST} · ${name}`);
+  useTitle(`Enacted budgets ${FIRST}–${LAST} · ${name} · Budget ${config.operator.name}`);
   const places = config.scope.places ?? [];
 
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -74,12 +74,12 @@ export default function Enacted() {
           yearly total is shown here.
         </p>
       ) : state.status === 'loading' ? (
-        <div className="state" role="status">
+        <div className="state section-gap" role="status">
           <span className="spinner" aria-hidden="true" /> Searching every department’s programs for {placeList}
           {progress && progress.total > 0 && <> · {count(progress.done)} of {count(progress.total)}</>}…
         </div>
       ) : state.status === 'error' ? (
-        <div className="state state-error" role="alert">
+        <div className="state state-error section-gap" role="alert">
           <p><strong>Could not load the enacted budgets.</strong> {state.error.message}</p>
           <button type="button" className="button" onClick={() => { setState({ status: 'loading' }); setAttempt((n) => n + 1); }}>Try again</button>
         </div>
@@ -87,7 +87,7 @@ export default function Enacted() {
         <Programs result={state.value} placeList={placeList} />
       )}
 
-      <section className="section" aria-labelledby="gaa-notes-h">
+      <section className="section panel" aria-labelledby="gaa-notes-h">
         <h2 id="gaa-notes-h" className="section-h">Reading these figures</h2>
         <ul className="plain-list fine-list">
           <li>Amounts are the appropriations in each year’s GAA, in pesos. The GAA publishes them in thousands.</li>
@@ -261,13 +261,17 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
             {narrowed ? `${count(filtered.length)} of ${plural(all.length, 'program')}` : `Every program and project (${count(all.length)})`}
           </h2>
           <button type="button" className="button button-quiet" onClick={() => downloadText(`${config.id}-gaa-${FIRST}-${LAST}.csv`, gaaCsv(filtered))}>
+            <DownloadIcon />
             Download CSV{narrowed ? ` (${count(filtered.length)})` : ''}
           </button>
         </div>
         <div className="toolbar">
           <label className="field field-grow">
             <span className="label">Search</span>
-            <input type="search" value={q} placeholder="Road, school, barangay, agency…" onChange={(e) => setParam('q', e.target.value)} />
+            <span className="input-wrap">
+              <SearchIcon />
+              <input type="search" value={q} placeholder="Road, school, barangay, agency…" onChange={(e) => setParam('q', e.target.value)} />
+            </span>
           </label>
           <label className="field">
             <span className="label">Department</span>
@@ -286,7 +290,7 @@ function Programs({ result, placeList }: { result: GaaResult; placeList: string 
         </div>
         {narrowed && (
           <p className="filter-sums">
-            {year ? <>{year}: {php(filtered.reduce((a, r) => a + (r.years[String(year)]?.amount ?? 0), 0))} across these {count(filtered.length)}</> : <>{count(filtered.length)} shown</>}
+            <span>{year ? <>{year}: {php(filtered.reduce((a, r) => a + (r.years[String(year)]?.amount ?? 0), 0))} across these {count(filtered.length)}</> : <>{count(filtered.length)} shown</>}</span>
             <span className="sep">·</span>
             <button type="button" className="link-button" onClick={() => { setParams(new URLSearchParams(), { replace: true }); setShown(PAGE); }}>Clear filters</button>
           </p>
@@ -323,7 +327,7 @@ function ProgramRow({ r, year, many }: { r: GaaRow; year: number | null; many: b
       <span role="cell" className="td-project">
         <span className="gname">{r.name}</span>
         <span className="project-meta">
-          <span className="label">{departmentShort(r.department)}</span>
+          <span className="tag tag-program">{departmentShort(r.department)}</span>
           <External href={`https://budget.bettergov.ph/d/${r.department_id}`}>department</External>
           {many && r.reasons.map((p) => <span key={p} className="tag tag-place">names {p}</span>)}
         </span>

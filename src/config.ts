@@ -1,7 +1,5 @@
 /**
- * The portal's configuration contract. A fork edits `portal.config.ts` at the
- * repository root; nothing else needs to change to point the portal at a
- * different LGU or district engineering office.
+ * Budget BetterSiquijor configuration contract (`portal.config.ts`).
  *
  * Pure: no browser or Vite APIs, so `scripts/` (tsx) and `vite.config.ts`
  * import it too.
@@ -46,31 +44,28 @@ export interface Exclusion {
 }
 
 export interface PortalConfig {
-  /** Stable id, lowercase with hyphens. Sent with citizen reports: "bohol-province". */
+  /** Stable id, lowercase with hyphens. Sent with citizen reports: "siquijor". */
   id: string;
   kind: PortalKind;
-  /** The LGU or office in full: "Province of Bohol". */
+  /** The LGU or office in full: "Province of Siquijor". */
   name: string;
-  /** Short form for headings: "Bohol". Defaults to `name`. */
+  /** Short form for headings: "Siquijor". Defaults to `name`. */
   shortName?: string;
-  /** Who runs this copy of the portal. Shown in the footer. */
+  /** Who runs this portal. Shown in the masthead and footer. */
   operator: { name: string; url?: string; email?: string };
-  /** Optional logo: a path under public/ ("/brand/lgu-seal.png") or a URL. */
+  /** Optional logo: a path under public/ ("/brand/better-siquijor.svg") or a URL. */
   logo?: string;
   /** Canonical URL of this deployment, for link previews. */
   siteUrl?: string;
-  /**
-   * The blue "Create your own transparency portal" strip above the masthead,
-   * linking to the source on GitHub. On unless set to false.
-   */
+  /** Optional legacy banner flag (disabled in Budget BetterSiquijor). */
   buildYourOwnStrip?: boolean;
   /** Budget API host. Default https://budget.bettergov.ph. VITE_API_BASE overrides it. */
   api?: string;
   scope: {
     /**
      * DPWH offices, named exactly as the documents publish them
-     * ("Bohol 1st District Engineering Office"). Every DPWH line listed under
-     * each office is in the portal. `npm run setup` finds the names.
+     * ("Siquijor District Engineering Office"). Every DPWH line listed under
+     * each office is in the portal.
      */
     offices?: string[];
     /**
@@ -78,7 +73,7 @@ export interface PortalConfig {
      * programs, and every department's programs in the 2020–2026 budgets.
      */
     places?: PlaceQuery[];
-    /** Legislative districts to show cards for: ids such as "leg:bohol:1st". */
+    /** Legislative districts to show cards for: ids such as "leg:siquijor:lone". */
     districts?: string[];
     /** Lines removed by hand. Published, with reasons, on the About page. */
     exclude?: Exclusion[];
@@ -117,7 +112,7 @@ export function configProblems(config: PortalConfig): string[] {
     }
   }
   for (const d of districts) {
-    if (!d.startsWith('leg:')) problems.push(`district "${d}" should be an id such as "leg:bohol:1st".`);
+    if (!d.startsWith('leg:')) problems.push(`district "${d}" should be an id such as "leg:siquijor:lone".`);
   }
   for (const e of exclude) {
     if (!/^(dpwh|fmr|hfep|nia|gaa):.+/.test(e.key)) problems.push(`exclusion "${e.key}" should be "<program>:<id>" (2027) or "gaa:<family key>" (2020–2026).`);

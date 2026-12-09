@@ -1,19 +1,16 @@
 {
-  "name": "transparency-portal",
+  "name": "budget-bettersiquijor",
   "private": true,
   "license": "MIT",
   "version": "0.1.0",
   "type": "module",
-  "description": "A forkable FY2027 budget transparency portal for one LGU or DPWH district engineering office, built on the BetterGov.ph Budget API.",
+  "description": "Budget BetterSiquijor — national budget transparency portal for Siquijor Province (FY 2027 NEP vs. House Bill 10858 and FY 2020–2026 enacted GAA budgets).",
   "scripts": {
     "dev": "vite",
-    "setup": "tsx scripts/setup.ts",
     "check": "tsx scripts/check.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "deploy:cloudflare": "npm run build && wrangler deploy",
-    "build:poster": "tsx scripts/build-poster.ts"
+    "lint": "eslint ."
   },
   "dependencies": {
     "react": "^19.2.5",
@@ -34,8 +31,7 @@
     "tsx": "^4.19.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.10",
-    "wrangler": "^4.92.0"
+    "vite": "^8.0.10"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
