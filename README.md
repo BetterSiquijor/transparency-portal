@@ -85,5 +85,5 @@ npm run dev       # start Vite at http://localhost:5132
 ## License & Attribution
 
 - **Code:** [MIT License](LICENSE). Built on the open-source [BetterGov.ph Transparency Portal](https://github.com/bettergovph/transparency-portal) and powered by the [BetterGov.ph Budget API](https://budget.bettergov.ph/docs).
-- **Branding:** BetterSiquijor island outline adapted from public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) map data.
+- **Branding:** Shared [BetterSiquijor](https://bettersiquijor.org) emblem (Siquijor coastline from NAMRIA barangay boundaries; original sun, palm, and wave artwork). Masthead watermark outline adapted from public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) map data.
 - **Public Records:** Philippine national budget documents (NEP, House Bill 10858, and FY 2020–2026 General Appropriations Acts) are public government works; comparison data carries the verbatim notices displayed on every page of the portal.

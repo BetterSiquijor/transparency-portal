@@ -57,7 +57,7 @@ export function Masthead() {
           )}
           <div className="page masthead-main">
             <Link to="/" className="masthead-title">
-              {config.logo && <img src={config.logo} alt="" className="masthead-logo" width="50" height="50" />}
+              {config.logo && <img src={config.logo} alt="" className="masthead-logo" width="52" height="52" />}
               <span>
                 <span className="masthead-kicker">
                   Budget {config.operator.name} <span aria-hidden="true">·</span> {KIND_LABELS[config.kind]} 2020–2027
