@@ -21,7 +21,7 @@ fails to reconcile.
 
 ## Production Host (Vercel)
 
-Deployed at **<https://budget-bettersiquijor.vercel.app>** and connected to
+Deployed at **<https://budget.bettersiquijor.org>** and connected to
 `BetterSiquijor/transparency-portal` (`main` branch auto-deploys):
 
 - **Framework:** Vite
@@ -31,7 +31,7 @@ Deployed at **<https://budget-bettersiquijor.vercel.app>** and connected to
 
 ## Link Previews & API Host
 
-- `siteUrl` in `portal.config.ts` (`https://budget-bettersiquijor.vercel.app`) writes the
+- `siteUrl` in `portal.config.ts` (`https://budget.bettersiquijor.org`) writes the
   canonical URL and Open Graph metadata into `dist/index.html` at build time.
 - The portal reads `https://budget.bettergov.ph` directly (CORS-open and edge-cached)
   unless overridden by `api` in `portal.config.ts` or `VITE_API_BASE` at build time.

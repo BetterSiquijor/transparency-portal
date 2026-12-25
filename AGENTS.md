@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding agents working on **Budget BetterSiquijor** (`budget-bettersiquijor.vercel.app`).
+Guidance for AI coding agents working on **Budget BetterSiquijor** (`budget.bettersiquijor.org`).
 
 ## What this is
 

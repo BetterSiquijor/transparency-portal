@@ -12,9 +12,9 @@ export default defineConfig({
   logo: '/brand/better-siquijor.svg',
   operator: {
     name: 'BetterSiquijor',
-    url: 'https://bettersiquijor.vercel.app',
+    url: 'https://bettersiquijor.org',
   },
-  siteUrl: 'https://budget-bettersiquijor.vercel.app',
+  siteUrl: 'https://budget.bettersiquijor.org',
   buildYourOwnStrip: false,
   scope: {
     offices: ['Siquijor District Engineering Office'],

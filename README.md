@@ -1,11 +1,11 @@
 # Budget BetterSiquijor
 
-**Budget BetterSiquijor** is an independent, volunteer-run national budget transparency portal for **Siquijor Province, Philippines** — built as part of **[BetterSiquijor](https://bettersiquijor.vercel.app/)**. It shows citizens **every FY 2027 national budget project** for Siquijor (**83 project lines** comparing the National Expenditure Program against House Bill 10858, with links to the exact source document pages) alongside the **enacted budgets (GAA) from FY 2020 to FY 2026** (**486 programs and projects** across 38 searched national departments, plus the yearly ledger of the **Siquijor District Engineering Office**).
+**Budget BetterSiquijor** is an independent, volunteer-run national budget transparency portal for **Siquijor Province, Philippines** — built as part of **[BetterSiquijor](https://bettersiquijor.org)**. It shows citizens **every FY 2027 national budget project** for Siquijor (**83 project lines** comparing the National Expenditure Program against House Bill 10858, with links to the exact source document pages) alongside the **enacted budgets (GAA) from FY 2020 to FY 2026** (**486 programs and projects** across 38 searched national departments, plus the yearly ledger of the **Siquijor District Engineering Office**).
 
 > **Note:** Budget BetterSiquijor is an independent community project and is **not** an official provincial, municipal, or national government website. Every figure comes directly from the public [BetterGov.ph Budget API](https://budget.bettergov.ph/docs) behind [budget.bettergov.ph](https://budget.bettergov.ph/hgab/2027/overview).
 
-- **Budget Portal:** [budget-bettersiquijor.vercel.app](https://budget-bettersiquijor.vercel.app)
-- **BetterSiquijor Main Portal:** [bettersiquijor.vercel.app](https://bettersiquijor.vercel.app/)
+- **Budget Portal:** [budget.bettersiquijor.org](https://budget.bettersiquijor.org)
+- **BetterSiquijor Main Portal:** [bettersiquijor.org](https://bettersiquijor.org)
 - **Facebook:** [facebook.com/bettersiquijor](https://facebook.com/bettersiquijor)
 - **Source Code:** [github.com/BetterSiquijor/transparency-portal](https://github.com/BetterSiquijor/transparency-portal)
 
